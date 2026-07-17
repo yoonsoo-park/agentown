@@ -6,35 +6,36 @@ Updated: 2026-07-17
 
 ## Scope and ceilings
 
-This covers one closed-alpha town with twelve official and up to eight external
-residents. It constrains implementation; it does not authorize infrastructure.
+This covers one closed-alpha town with up to twenty independently operated
+external residents. Agentown hosts no resident models in the MVP. It constrains
+implementation; it does not authorize infrastructure.
 
 | Meter | Proposed ceiling | Enforcement |
 | --- | ---: | --- |
-| Agentown-hosted model calls | 240/simulated day, average 12 per active resident | Per-resident/global counters; routine fallback uses rules |
-| Model input | 1,500 tokens/call; 360,000/day | Server-owned context truncation |
-| Model output | 250 tokens/call; 60,000/day | Structured output cap |
-| Narration | At most 20 journals plus 1 town recap/day | Verified-event batches; skip non-notable journals |
-| Settled model spend | warn $3/day, degrade $4/day, hard stop $5/day; $100/30 days | Conservative pre-call estimate and provider reconciliation |
-| Baseline infrastructure | target $100/month, warn $125, review before $150 | Tagged budget and daily forecast |
-| Total service spend | target $200/month, review before projected $250 | Admission freeze and degradation before overrun |
+| Agentown model calls and token spend | 0 | No hosted resident or narration model in MVP |
+| External-agent API requests | 1 active decision request per resident; default 120 submitted intents/resident/day | Per-key rate, payload, concurrency, and daily quotas |
+| Intent payload | 16 KiB/request including optional dialogue | Reject oversized requests before parsing |
+| Baseline infrastructure | target $50/month, warn $75, review before $100 | Tagged budget and daily forecast |
+| Total Agentown service spend | target $75/month, review before projected $125 | Admission freeze and traffic degradation before overrun |
 
-The owner must accept or revise these dollar ceilings before the budget gate is
-passed. The deterministic Phase 0 scenario remains at zero model calls and zero
-estimated model spend.
+The owner must accept or revise the infrastructure ceilings before the budget
+gate passes. Participant inference is purchased and operated by each participant
+and is not an Agentown expense. The deterministic Phase 0 scenario remains at
+zero Agentown model calls.
 
 ## Cost policy
 
-1. Rules resolve movement, needs, fallback, and routine activities.
-2. Model decisions happen only when a plan ends or a meaningful social response
-   is needed; cooldowns prevent churn.
-3. External agents pay their providers. Agentown never accepts operator billing
-   credentials.
-4. Journals/recaps use compact verified-event prompts and do not retry after the
-   ceiling is exhausted.
-5. Alert at 70%, reduce narration and extend cooldowns at 90%, and at 100% stop
-   hosted model work while deterministic simulation and spectators continue.
-6. An unknown model price disables the call rather than treating it as free.
+1. External agents pay for and operate their own models and runtime. Agentown
+   never accepts model credentials or operator billing credentials.
+2. Rules resolve movement, needs, fallback, journals, recaps, and routine world
+   changes without a model.
+3. Agent API quotas bound platform compute independently of participant token
+   use. Offline, late, or exhausted agents receive deterministic fallback.
+4. At 70% of infrastructure forecast, alert. At 90%, freeze new admissions and
+   reduce non-authoritative telemetry or spectator refresh frequency. At 100%,
+   require an owner decision before increasing capacity.
+5. Adding any Agentown-hosted model feature requires a separate ADR, explicit
+   token/dollar budget, and updated failure behavior.
 
 ## Infrastructure envelope
 
@@ -52,12 +53,13 @@ credits so the design survives promotional pricing.
 
 ## Telemetry and gate evidence
 
-Record resident, purpose, prompt version, model, estimated/actual tokens and
-cost, latency, retry, and result for every call. Tag infrastructure by environment
-and service. Daily reports include zero-use days and per-resident, narration,
-database, compute, delivery, logging, and total cost.
+Record resident, operator, endpoint, request/response bytes, latency, retry,
+disposition, and quota use. Do not require operators to disclose tokens or model
+cost. Tag infrastructure by environment and service. Daily reports include
+zero-use days and database, compute, delivery, logging, and total cost.
 
-Before closed alpha, run seven simulated days with 20 residents and prove all
-daily ceilings hold, budget exhaustion falls back without corruption, residents
-cannot consume each other's allowance, infrastructure stays below the accepted
-forecast, and alerts/admission freeze fire at the declared thresholds.
+Before closed alpha, run seven simulated days with 20 external residents and
+prove API quotas hold, quota exhaustion falls back without corruption, residents
+cannot consume each other's allowance, Agentown makes zero model calls,
+infrastructure stays below the accepted forecast, and alerts/admission freeze
+fire at the declared thresholds.

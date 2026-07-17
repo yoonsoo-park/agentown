@@ -70,7 +70,7 @@ Result:
 | Same seed produces the same event sequence | Passed | Determinism contract test |
 | One decision validates, resolves, and replays | Passed | Scenario and replay tests |
 | Invalid and late actions do not block the world | Passed | Fallback contract tests |
-| Model and infrastructure budget is agreed | Proposed | `COST_BUDGET.md` records enforceable ceilings; owner agreement is required |
+| External-agent ownership and infrastructure budget are agreed | Proposed | MVP has zero Agentown model calls; `COST_BUDGET.md` proposes infrastructure and API ceilings for owner agreement |
 | Six placeholder residents render at target frame rate | Pending | PixiJS browser spike not started |
 | External-agent threat model exists | Passed | `security/EXTERNAL_AGENT_THREAT_MODEL.md` records controls, quarantine, and recovery |
 | Persistence and transport decisions are recorded | Passed | ADR 0001 selects PostgreSQL events/snapshots; ADR 0002 selects snapshot plus SSE with polling fallback |
