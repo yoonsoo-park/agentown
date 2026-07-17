@@ -1,3 +1,4 @@
+import { validateIntentShape } from "./domain.ts";
 import type {
   ActionIntent,
   ActionType,
@@ -42,6 +43,34 @@ export interface AgentActRequest {
   protocolVersion: typeof AGENT_PROTOCOL_VERSION;
   decisionId: string;
   intent: ActionIntent;
+}
+
+export function validateAgentActRequest(value: unknown): string[] {
+  if (typeof value !== "object" || value === null) return ["request must be an object"];
+  const request = value as Record<string, unknown>;
+  const errors: string[] = [];
+  const allowedKeys = new Set(["protocolVersion", "decisionId", "intent"]);
+  for (const key of Object.keys(request)) {
+    if (!allowedKeys.has(key)) errors.push(`unexpected property: ${key}`);
+  }
+  if (request.protocolVersion !== AGENT_PROTOCOL_VERSION) {
+    errors.push(`protocolVersion must be ${AGENT_PROTOCOL_VERSION}`);
+  }
+  if (typeof request.decisionId !== "string" || request.decisionId.length === 0) {
+    errors.push("decisionId is required");
+  } else if (request.decisionId.length > 256) {
+    errors.push("decisionId exceeds 256 characters");
+  }
+  errors.push(...validateIntentShape(request.intent).map((error) => `intent.${error}`));
+  if (typeof request.intent === "object" && request.intent !== null) {
+    const intent = request.intent as Record<string, unknown>;
+    for (const key of ["id", "residentId", "targetResidentId"] as const) {
+      if (typeof intent[key] === "string" && intent[key].length > 128) {
+        errors.push(`intent.${key} exceeds 128 characters`);
+      }
+    }
+  }
+  return errors;
 }
 
 export type AgentDecisionStatus = "pending" | "resolved" | "fallback";
