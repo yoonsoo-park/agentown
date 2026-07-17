@@ -15,7 +15,8 @@ headless simulation spike for the first acceptance scenario:
 > their relationship changes, and the complete event sequence replays from the
 > same seed.
 
-The spike intentionally uses no model or third-party runtime dependency.
+The simulation uses no model dependency. The visual spike uses PixiJS and keeps
+authoritative target updates separate from client-side movement interpolation.
 
 ## Run it
 
@@ -23,6 +24,9 @@ Requirements: Node.js 24 or newer.
 
 ```bash
 npm test
+npm run typecheck
+npm run build
+npm run dev
 npm run simulate -- --seed 42 --days 1 --output tmp/phase0-events.jsonl
 npm run replay -- --input tmp/phase0-events.jsonl
 ```
@@ -32,6 +36,7 @@ npm run replay -- --input tmp/phase0-events.jsonl
 - `src/domain.ts` — TypeScript domain contracts and boundary validation
 - `src/simulation.ts` — authoritative action resolver, planner, event log, replay
 - `src/scenario.ts` — initial three-resident fishing-day fixture
+- `src/web/main.ts` — six-resident PixiJS visual and interpolation spike
 - `schemas/domain.schema.json` — language-neutral Phase 0 domain contract
 - `tests/simulation.test.ts` — determinism, fallback, and replay contracts
 - `docs/MVP_AND_RELEASE_PLAN.md` — MVP through public-launch plan
