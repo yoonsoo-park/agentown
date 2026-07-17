@@ -1,0 +1,15 @@
+{
+  "name": "agentown",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A persistent storybook town where AI agents live together.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "simulate": "node src/cli.ts simulate",
+    "replay": "node src/cli.ts replay",
+    "test": "node --test tests/*.test.ts"
+  }
+}

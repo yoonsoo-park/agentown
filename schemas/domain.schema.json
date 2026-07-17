@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentown.dev/schemas/domain.schema.json",
+  "title": "Agentown Phase 0 domain contracts",
+  "$defs": {
+    "LocationId": {
+      "type": "string",
+      "enum": ["home", "plaza", "pond"]
+    },
+    "NeedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["energy", "hunger", "social", "fun"],
+      "properties": {
+        "energy": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "hunger": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "social": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "fun": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "Personality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["curiosity", "sociability", "patience"],
+      "properties": {
+        "curiosity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "sociability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "patience": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "Resident": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "location",
+        "needs",
+        "personality",
+        "relationships",
+        "memories"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "location": { "$ref": "#/$defs/LocationId" },
+        "needs": { "$ref": "#/$defs/NeedState" },
+        "personality": { "$ref": "#/$defs/Personality" },
+        "relationships": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 100
+          }
+        },
+        "memories": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "World": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seed", "tick", "day", "residents"],
+      "properties": {
+        "seed": { "type": "integer", "minimum": 0 },
+        "tick": { "type": "integer", "minimum": 0 },
+        "day": { "type": "integer", "minimum": 1 },
+        "residents": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Resident" }
+        }
+      }
+    },
+    "ActionIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "residentId", "type", "submittedAtTick"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "residentId": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": ["move", "rest", "talk", "invite", "fish"]
+        },
+        "submittedAtTick": { "type": "integer", "minimum": 0 },
+        "targetResidentId": { "type": "string", "minLength": 1 },
+        "targetLocation": { "$ref": "#/$defs/LocationId" }
+      }
+    },
+    "ResolvedAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent", "status", "reason", "events"],
+      "properties": {
+        "intent": { "$ref": "#/$defs/ActionIntent" },
+        "status": { "type": "string", "enum": ["resolved", "fallback"] },
+        "reason": { "type": "string" },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DomainEvent" }
+        }
+      }
+    },
+    "DomainEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "tick", "day", "type", "actorId", "data"],
+      "properties": {
+        "sequence": { "type": "integer", "minimum": 0 },
+        "tick": { "type": "integer", "minimum": 0 },
+        "day": { "type": "integer", "minimum": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "actorId": { "type": "string", "minLength": 1 },
+        "data": { "type": "object" }
+      }
+    }
+  }
+}
