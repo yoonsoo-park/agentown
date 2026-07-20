@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentown.example/schemas/agent-protocol-v1.schema.json",
+  "title": "Agentown External Agent Protocol v1",
+  "$defs": {
+    "locationId": {
+      "enum": ["home", "plaza", "pond"]
+    },
+    "actionType": {
+      "enum": ["move", "rest", "talk", "invite", "fish"]
+    },
+    "actionIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "residentId", "type", "submittedAtTick"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "residentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "$ref": "#/$defs/actionType" },
+        "submittedAtTick": { "type": "integer", "minimum": 0 },
+        "targetResidentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetLocation": { "$ref": "#/$defs/locationId" }
+      }
+    },
+    "actRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "decisionId", "intent"],
+      "properties": {
+        "protocolVersion": { "const": "v1" },
+        "decisionId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "intent": { "$ref": "#/$defs/actionIntent" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "decisionId",
+        "tick",
+        "day",
+        "expiresAtTick",
+        "self",
+        "nearbyResidents",
+        "availableActions"
+      ],
+      "properties": {
+        "protocolVersion": { "const": "v1" },
+        "decisionId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "tick": { "type": "integer", "minimum": 0 },
+        "day": { "type": "integer", "minimum": 1 },
+        "expiresAtTick": { "type": "integer", "minimum": 0 },
+        "self": { "type": "object" },
+        "nearbyResidents": { "type": "array", "maxItems": 20 },
+        "availableActions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/actionType" }
+        }
+      }
+    },
+    "decisionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "decisionId",
+        "operatorId",
+        "residentId",
+        "status",
+        "resolution"
+      ],
+      "properties": {
+        "protocolVersion": { "const": "v1" },
+        "decisionId": { "type": "string" },
+        "operatorId": { "type": "string" },
+        "residentId": { "type": "string" },
+        "status": { "enum": ["resolved", "fallback"] },
+        "resolution": { "type": "object" }
+      }
+    },
+    "decisionStatus": {
+      "enum": ["pending", "resolved", "fallback"]
+    }
+  }
+}
