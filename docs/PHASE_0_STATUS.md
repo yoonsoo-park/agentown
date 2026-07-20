@@ -31,6 +31,10 @@ identical event sequence.
 - Replay command that detects altered or divergent events
 - Explicit cost report with zero model calls in the default scenario
 - Rule-based resident planner with no model dependency
+- PixiJS browser spike with six visually distinct placeholder residents
+- Separate authoritative target state and client interpolation state
+- Pan, zoom, pause/resume, reset-camera, town-time, and frame-time controls
+- Production Vite build and TypeScript static checking
 
 ## Verified evidence
 
@@ -62,6 +66,23 @@ Result:
 - invitation, movement, fishing, conversation, and rest events observed
 - replay completed without divergence
 - 0 model calls and $0 estimated model cost
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+npm run dev
+```
+
+Browser verification result:
+
+- six residents rendered with distinct silhouettes and action labels
+- authoritative targets advanced while the client interpolated movement
+- Pause/Resume and Reset camera controls rendered; Pause/Resume verified
+- observed frame time was approximately 8.3 ms/frame during the check
+- no browser console warnings or errors were present
+- production build completed successfully
 
 ## Phase 0 gate status
 
