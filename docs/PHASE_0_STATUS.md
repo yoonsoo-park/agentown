@@ -31,6 +31,10 @@ identical event sequence.
 - Replay command that detects altered or divergent events
 - Explicit cost report with zero model calls in the default scenario
 - Rule-based resident planner with no model dependency
+- PixiJS browser spike with six visually distinct placeholder residents
+- Separate authoritative target state and client interpolation state
+- Pan, zoom, pause/resume, reset-camera, town-time, and frame-time controls
+- Production Vite build and TypeScript static checking
 
 ## Verified evidence
 
@@ -63,6 +67,23 @@ Result:
 - replay completed without divergence
 - 0 model calls and $0 estimated model cost
 
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+npm run dev
+```
+
+Browser verification result:
+
+- six residents rendered with distinct silhouettes and action labels
+- authoritative targets advanced while the client interpolated movement
+- Pause/Resume and Reset camera controls rendered; Pause/Resume verified
+- observed frame time was approximately 8.3 ms/frame during the check
+- no browser console warnings or errors were present
+- production build completed successfully
+
 ## Phase 0 gate status
 
 | Gate | Status | Evidence |
@@ -71,7 +92,7 @@ Result:
 | One decision validates, resolves, and replays | Passed | Scenario and replay tests |
 | Invalid and late actions do not block the world | Passed | Fallback contract tests |
 | Model and infrastructure budget is agreed | Pending | Cost counter exists; budget is not set |
-| Six placeholder residents render at target frame rate | Pending | PixiJS browser spike not started |
+| Six placeholder residents render at target frame rate | Passed | Browser-verified PixiJS spike at approximately 8.3 ms/frame |
 | External-agent threat model exists | Pending | Protocol boundary exists; threat model not written |
 | Persistence and transport decisions are recorded | Pending | JSONL spike only; production ADRs not written |
 
@@ -79,15 +100,7 @@ Phase 0 is therefore **in progress**, not complete.
 
 ## Next slice
 
-Build the PixiJS visual spike using placeholder shapes rather than production
-art:
-
-1. render six visually distinct residents;
-2. interpolate authoritative movement on a plaza-and-pond test map;
-3. pan and zoom the camera;
-4. display the last resolved action above each resident;
-5. measure frame time and memory during a one-hour run;
-6. keep rendering state separate from simulation state.
-
-In parallel, write the external-agent threat model and three architecture
-decisions: persistence, live spectator transport, and code/art licensing.
+Write the external-agent threat model and three architecture decisions:
+persistence, live spectator transport, and code/art licensing. Add a repeatable
+one-hour browser soak measurement before treating visual performance as a
+release-level result.

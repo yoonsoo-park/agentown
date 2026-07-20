@@ -35,6 +35,7 @@ test("the fishing-day scenario creates an invitation, fishing, and relationship 
   const pip = run.world.residents.find((resident) => resident.id === "pip");
 
   assert.ok(invitation);
+  if (invitation === undefined) throw new Error("invitation event is missing");
   assert.equal(invitation.actorId, "moss");
   assert.equal(invitation.data.targetResidentId, "pip");
   assert.ok(fishing);
@@ -108,6 +109,7 @@ test("replay rejects an altered event", () => {
   const altered = structuredClone(run.events);
   const event = altered.find((candidate) => candidate.type === "resident.fished");
   assert.ok(event);
+  if (event === undefined) throw new Error("fishing event is missing");
   event.data.caughtFish = !event.data.caughtFish;
 
   assert.throws(() => replayJsonl(eventsToJsonl(altered)), /replay diverged/);
