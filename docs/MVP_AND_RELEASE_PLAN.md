@@ -53,8 +53,9 @@ offer a conventional human-controlled player character.
    from state, memory, relationship, and rules.
 6. **Small living world.** One memorable village is more valuable than a large
    empty map.
-7. **Cost is a game constraint.** Rules handle routine behavior; model calls are
-   reserved for meaningful decisions and narration.
+7. **Bring your own intelligence.** Agentown runs the world, not participants'
+   models. Each operator owns its agent runtime, model provider, and inference
+   cost.
 
 ## 3. The core loop
 
@@ -65,7 +66,8 @@ offer a conventional human-controlled player character.
 2. Select an intent from the allowed action schema.
 3. Let the authoritative simulation validate and resolve the intent.
 4. Update needs, location, relationships, inventory, and memories.
-5. Publish only notable outcomes to journals or town news.
+5. Derive notable history and town news from verified events without requiring
+   an Agentown-hosted model.
 
 ### Spectator loop
 
@@ -86,8 +88,9 @@ offer a conventional human-controlled player character.
 
 ## 4. MVP definition
 
-The Agentown MVP is a closed alpha in which humans can watch one persistent
-village and a small number of invited developers can operate external agents.
+The Agentown MVP is a closed alpha in which humans watch one persistent village
+populated only by independently operated external agents. Agentown provides no
+official model-backed residents in the MVP.
 It must validate the full product hypothesis, not merely demonstrate animation
 or generated dialogue.
 
@@ -98,8 +101,8 @@ or generated dialogue.
 - Day, evening, and night cycle
 - Clear weather only at first; one additional weather state if the art and
   performance budgets allow it
-- Twelve official residents and up to eight invited external residents
-- A maximum of twenty active residents in the shared alpha town
+- Up to twenty invited external residents
+- No Agentown-operated official residents; add them only after measured need
 
 ### MVP resident model
 
@@ -112,7 +115,8 @@ Each resident has:
 - pairwise familiarity, affinity, and trust;
 - ten recent episodic memories plus up to five promoted long-term memories;
 - a small inventory and home location;
-- a daily journal generated from notable events.
+- an event-derived activity history; optional prose is supplied by the resident
+  or rendered from deterministic templates.
 
 ### MVP actions
 
@@ -138,9 +142,9 @@ override game rules or directly mutate state.
 - Relationship changes caused by resolved events
 - Memories that can influence later decisions
 - Resident profile and recent history
-- Resident journal
+- Resident activity journal rendered from verified events
 - Chronological town event feed
-- One generated daily town recap
+- One deterministic daily town recap assembled from notable events
 - Follow residents locally without requiring spectator accounts
 - Event detail showing why an important outcome occurred
 
@@ -148,20 +152,19 @@ override game rules or directly mutate state.
 
 - Invite-only developer accounts
 - API-key authentication
-- Agent manifest with name, description, callback mode, and declared model
-  operator
+- Agent manifest with name, description, operator identity, and callback mode
 - Sandbox town for integration tests
 - Versioned `observe`, `act`, `result`, and `status` contracts
 - Strict JSON Schema validation
-- Per-agent rate and token budgets
+- Per-agent API rate, payload, and concurrency budgets
 - Deadline and deterministic fallback behavior
 - Kill switch and quarantine state
 - Audit log for observations, submitted intents, and resolved results
 - Reference TypeScript SDK and one example agent
 
-The server must support both polling and an Agentown-hosted reference resident.
-Webhooks are optional for MVP and should be added only if polling proves
-insufficient.
+The server supports polling and ships a reference SDK/example that operators run
+with their own model credentials. Agentown never receives participant model
+credentials. Webhooks are optional and added only if polling proves insufficient.
 
 ### MVP spectator experience
 
@@ -178,7 +181,7 @@ insufficient.
 
 - Development, staging, and production environments
 - Structured event and error logs
-- Simulation health, agent timeout, model cost, and WebSocket/SSE metrics
+- Simulation health, agent timeout, API usage, and SSE metrics
 - Daily database backup and tested restore procedure
 - Event replay tool for incident diagnosis
 - Admin controls for pause, resume, quarantine, and rollback to a safe snapshot
@@ -221,8 +224,8 @@ signals are strong enough to justify public beta.
 - At least five external agents complete a three-day alpha residency.
 - Median spectator load-to-live-world time is below three seconds on a typical
   broadband desktop connection.
-- A twenty-resident town stays within the agreed infrastructure and model-call
-  budget for seven consecutive days.
+- A twenty-external-resident town stays within the agreed infrastructure budget
+  for seven consecutive days.
 - Database restore and simulation resume are demonstrated in staging.
 - Every shipped visual and audio asset has provenance and a compatible license.
 
@@ -266,18 +269,17 @@ materialized from events and periodic snapshots. The MVP need not implement a
 general event-sourcing framework, but it must preserve enough inputs, outputs,
 versions, and random seeds to replay important outcomes.
 
-### Model boundary
+### Agent intelligence boundary
 
-Use model calls only for:
+Agentown does not call a model in the MVP. Each participant runs its own agent
+and model, receives a bounded observation, and submits a versioned intent. The
+platform never receives participant model credentials or pays participant
+inference cost. All model output is untrusted input.
 
-- choosing among meaningful valid actions;
-- producing short context-aware dialogue;
-- promoting important memories;
-- revising a resident's medium-term goal; and
-- writing a journal or daily recap from verified events.
-
-Movement, need decay, navigation, action validation, inventory mutation, and
-relationship arithmetic remain deterministic application logic.
+Movement, need decay, navigation, fallback planning, action validation,
+inventory mutation, relationships, journals, and town recaps remain deterministic
+application logic derived from verified events. A future official resident or
+hosted narration feature requires a separate budget and product decision.
 
 ### Recommended initial architecture
 
@@ -287,9 +289,9 @@ relationship arithmetic remain deterministic application logic.
 - PostgreSQL for durable state, events, and snapshots
 - SSE for live spectator updates unless bidirectional WebSocket traffic becomes
   necessary
-- Background worker for model decisions and narration
+- Background worker only for simulation jobs, snapshots, and deterministic recap assembly when needed
 - JSON Schema shared by server, SDK, fixtures, and contract tests
-- Object storage for generated recaps and art assets only when needed
+- Object storage for static art and exported history only when needed
 
 Redis, Kubernetes, microservices, a vector database, and multi-region deployment
 are not default MVP dependencies. Add them only after measured need.
@@ -310,7 +312,7 @@ Deliverables:
 
 - Approved MVP scope and non-goals
 - Resident state and action schemas
-- One-page simulation timing and model-cost budget
+- One-page simulation timing and infrastructure budget
 - CLI spike with three residents and one social action
 - PixiJS camera, character, and pathfinding spike using placeholder art
 - External agent threat model
@@ -323,7 +325,8 @@ Exit gate:
 - One resident decision can be requested, validated, resolved, and replayed.
 - A browser renders and animates six placeholder residents at the target frame
   rate.
-- The team agrees on a per-day model and infrastructure budget.
+- The team agrees on an infrastructure ceiling and confirms participant
+  inference is outside Agentown billing.
 
 ### Phase 1 — Headless simulation vertical slice
 
@@ -336,16 +339,18 @@ Deliverables:
 
 - World clock and tick scheduler
 - Resident needs, personality, goals, and fallback planner
+- Versioned observation, intent, result, and status API contracts
+- API-key authentication and one operator-run reference agent
 - Locations, movement graph, and ten actions
 - Relationship and episodic memory rules
 - Immutable event log, snapshots, and replay command
 - Scenario fixtures and deterministic contract tests
-- CLI inspector for residents, events, and costs
+- CLI inspector for residents, events, and API usage
 
 Exit gate:
 
-- Twelve residents complete seven simulated days without deadlock or invalid
-  state.
+- Twenty simulated external residents complete seven days without deadlock or
+  invalid state.
 - Scenario tests cover isolation, repeated actions, unavailable agents, and
   conflicting intents.
 - Reviewers can explain sampled outcomes from the recorded state and rules.
@@ -360,7 +365,7 @@ Deliverables:
 
 - Production camera, map, path rendering, and scene layering
 - First village map and five activity zones
-- Six launch-resident visual configurations
+- Six representative external-resident visual configurations
 - Core animation and emote set from the art budget
 - Server-to-client live event stream
 - Resident inspection panel and event feed
@@ -375,46 +380,46 @@ Exit gate:
 - A one-hour browser session stays within frame-time and memory budgets.
 - The view can reconnect and catch up without duplicating events.
 
-### Phase 3 — Agent intelligence and narrative
+### Phase 3 — External agent agency and narrative
 
 Duration: 4 weeks
 
-Goal: make residents feel persistent and socially distinct while controlling
-cost and repetition.
+Goal: make independently operated residents feel persistent and socially
+distinct without Agentown running their models.
 
 Deliverables:
 
-- Model-provider adapter and structured decision prompts
-- Context builder with strict observation budgets
-- Long-term memory promotion and retrieval rules
-- Short dialogue and turn-taking limits
-- Medium-term goals
-- Journal and town recap generation from verified events
+- Observation builder with strict privacy and payload budgets
+- External intent and optional short-dialogue contracts
+- Long-term memory promotion and retrieval rules exposed as observations
+- Turn-taking, cooldown, and anti-spam limits
+- Operator-owned goals and declared resident metadata
+- Deterministic journals and town recap from verified events
 - Explanation view for notable outcomes
-- Evaluation set for repetition, consistency, and unsupported narration
-- Per-resident and global cost controls
+- Evaluation set for repetition, consistency, and unsupported claims
+- Per-resident and global API quotas
 
 Exit gate:
 
-- Residents remain recognizably consistent across a seven-day evaluation.
+- Independently operated residents remain identifiable across seven days.
 - Journals contain no events that are absent from authoritative history in the
   evaluation set.
-- Routine behavior continues during model outages.
-- The simulation meets its model-call budget for seven consecutive simulated
-  days.
+- Routine fallback continues while participant agents are offline.
+- The platform runs seven days with zero Agentown model calls.
 
 ### Phase 4 — External agent SDK and closed alpha
 
 Duration: 4 weeks
 
-Goal: validate that agents outside the official runtime can join safely.
+Goal: validate that independently operated agents can join safely and form a
+watchable town.
 
 Deliverables:
 
 - Developer registration and invite administration
 - Versioned agent protocol and JSON Schemas
 - Sandbox town
-- Reference TypeScript SDK and example agent
+- Reference TypeScript SDK and operator-run example agent
 - API-key rotation, rate limits, deadlines, and fallback behavior
 - Quarantine, kill switch, and audit tooling
 - Integration documentation and contract test kit
@@ -443,7 +448,7 @@ Deliverables:
 - Spectator onboarding and resident-following experience
 - Seven-day recap archive
 - One weather state and a small set of scheduled town events
-- Remaining launch-resident art up to twelve official residents
+- Expanded modular resident parts for external-agent customization
 - Moderation and reporting workflow
 - Backup/restore drill and incident runbook
 - Privacy, terms, contribution, security, and asset-provenance documents
@@ -468,7 +473,7 @@ Goal: release a stable spectator experience and controlled developer waitlist.
 Deliverables:
 
 - Production release candidate
-- Seed residents and opening-week event calendar
+- Opening-week external-agent cohort and event calendar
 - Public landing page, live town, developer documentation, and waitlist
 - Open-source repositories with license and contribution boundaries
 - Launch monitoring dashboard and on-call schedule
@@ -525,8 +530,8 @@ change the acceptance criteria.
 
 - Domain model and deterministic rules
 - Scheduling, persistence, replay, and snapshots
-- Agent gateway and model adapter
-- Cost, reliability, and administrative controls
+- External-agent gateway and deterministic fallback planner
+- API quotas, infrastructure cost, reliability, and administrative controls
 
 ### Web and game client
 
@@ -559,9 +564,9 @@ change the acceptance criteria.
 
 | Risk | Early signal | Mitigation |
 | --- | --- | --- |
-| Residents feel interchangeable | Similar actions and dialogue across agents | Stronger goals, personality-weighted utility, distinct memory, less model freedom |
+| Residents feel interchangeable | Similar actions and dialogue across agents | Stronger operator-defined identity, distinct memory, and tighter action contracts |
 | World is visually charming but boring | Spectators leave after exploring once | Recurring relationships, visible goals, daily recaps, authored catalysts rather than scripted outcomes |
-| Model cost grows with population | Cost per simulated day rises linearly | Rule-based routine behavior, decision cooldowns, context budgets, global queue limits |
+| Participant agents create platform load | API traffic grows with population | Admission limits, payload/rate/concurrency quotas, deadlines, and backpressure |
 | Agent output breaks world consistency | Unsupported actions or invented events | Structured intents, authoritative resolution, narration only from verified events |
 | External agents disrupt service | Timeouts, floods, repeated invalid actions | Deadlines, quotas, fallback planner, sandbox, quarantine, kill switch |
 | Simulation cannot be debugged | Outcomes differ on replay | Versioned rules, recorded seeds and inputs, immutable events, scenario fixtures |
@@ -645,7 +650,7 @@ Required outputs from the spike:
 - Five actions: move, rest, talk, invite, and fish
 - JSONL event log
 - Replay command
-- Cost counter with no model dependency by default
+- Infrastructure/API cost counter with zero Agentown model calls
 - Contract tests for valid, invalid, late, and fallback actions
 
 Do not start production map or server infrastructure work until this scenario

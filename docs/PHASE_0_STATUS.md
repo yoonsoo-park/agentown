@@ -91,16 +91,25 @@ Browser verification result:
 | Same seed produces the same event sequence | Passed | Determinism contract test |
 | One decision validates, resolves, and replays | Passed | Scenario and replay tests |
 | Invalid and late actions do not block the world | Passed | Fallback contract tests |
-| Model and infrastructure budget is agreed | Pending | Cost counter exists; budget is not set |
-| Six placeholder residents render at target frame rate | Passed | Browser-verified PixiJS spike at approximately 8.3 ms/frame |
-| External-agent threat model exists | Pending | Protocol boundary exists; threat model not written |
-| Persistence and transport decisions are recorded | Pending | JSONL spike only; production ADRs not written |
+| External-agent ownership and infrastructure budget are agreed | Proposed | MVP has zero Agentown model calls; `COST_BUDGET.md` proposes infrastructure and API ceilings for owner agreement |
+| Six placeholder residents render at target frame rate | Pending | PixiJS browser spike not started |
+| External-agent threat model exists | Passed | `security/EXTERNAL_AGENT_THREAT_MODEL.md` records controls, quarantine, and recovery |
+| Persistence and transport decisions are recorded | Passed | ADR 0001 selects PostgreSQL events/snapshots; ADR 0002 selects snapshot plus SSE with polling fallback |
 
 Phase 0 is therefore **in progress**, not complete.
 
 ## Next slice
 
-Write the external-agent threat model and three architecture decisions:
-persistence, live spectator transport, and code/art licensing. Add a repeatable
-one-hour browser soak measurement before treating visual performance as a
-release-level result.
+Build the PixiJS visual spike using placeholder shapes rather than production
+art:
+
+1. render six visually distinct residents;
+2. interpolate authoritative movement on a plaza-and-pond test map;
+3. pan and zoom the camera;
+4. display the last resolved action above each resident;
+5. measure frame time and memory during a one-hour run;
+6. keep rendering state separate from simulation state.
+
+The architecture contracts are now recorded. Obtain owner agreement on the
+proposed cost ceiling, complete the one-hour visual soak, and add the licensing
+release files before public distribution.
